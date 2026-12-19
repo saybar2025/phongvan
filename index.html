@@ -39,8 +39,9 @@
   .day label { display:block; margin-bottom:5px; } .day label span { padding:13px 0; font-size:13px; border-radius:10px; }
   .selfie { display:flex; align-items:center; gap:14px; }
   .selfie img { display:none; width:92px; height:92px; object-fit:cover; border-radius:14px; border:2px solid var(--gold); }
-  .pick { position:relative; flex:1; text-align:center; border:1px dashed var(--gold); color:var(--gold);
-          border-radius:12px; padding:16px 12px; font-size:16px; }
+  .picks { flex:1; min-width:0; display:grid; gap:8px; }
+  .pick { position:relative; text-align:center; border:1px dashed var(--gold); color:var(--gold);
+          border-radius:12px; padding:14px 10px; font-size:15px; }
   .pick input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; }
   .pick:focus-within { box-shadow:0 0 0 3px #fff; }
   button { width:100%; border:none; border-radius:14px; padding:16px; font:inherit; font-size:18px; font-weight:600;
@@ -118,11 +119,15 @@
     <div class="f"><label for="exp">Kinh nghiệm <span class="en">(nếu có) · Experience (if any)</span></label>
       <textarea id="exp" maxlength="1500" placeholder="Đã làm ở đâu, vị trí gì, bao lâu… / Where, what role, how long…"></textarea></div>
 
-    <div class="f" data-f="photo"><label for="selfie">Ảnh selfie <span class="en">· Selfie</span> <span class="req">*</span></label>
+    <div class="f" data-f="photo"><label for="selfie">Ảnh của bạn <span class="en">· Your photo</span> <span class="req">*</span></label>
       <div class="selfie"><img id="preview" alt="Ảnh selfie của bạn">
-        <div class="pick"><span id="pickText">📷 Chụp selfie · Take a selfie</span>
-          <input type="file" id="selfie" accept="image/*" capture="user"></div></div>
-      <div class="err">Bạn chụp giúp Say một tấm selfie nhé · Please take a selfie</div></div>
+        <div class="picks">
+          <div class="pick"><span>📷 Chụp selfie · Take a selfie</span>
+            <input type="file" id="selfie" accept="image/*" capture="user" aria-label="Chụp selfie · Take a selfie"></div>
+          <div class="pick"><span>🖼️ Chọn ảnh có sẵn · Upload a photo</span>
+            <input type="file" id="upload" accept="image/*" aria-label="Chọn ảnh có sẵn · Upload a photo"></div>
+        </div></div>
+      <div class="err">Bạn chụp selfie hoặc chọn một ảnh có sẵn nhé · Please take a selfie or upload a photo</div></div>
 
     <input id="trap" class="trap" tabindex="-1" autocomplete="off" aria-hidden="true">
     <p class="note">Thông tin và ảnh chỉ dùng cho việc tuyển dụng của Say, không đăng công khai.<br>
@@ -161,12 +166,12 @@
 
   $('form').addEventListener('input', function (e) {
     var f = e.target.closest('.bad');
-    if (f && e.target.id !== 'selfie') f.classList.remove('bad');
+    if (f && e.target.type !== 'file') f.classList.remove('bad');
   });
 
   // Thu nhỏ ảnh ngay trên điện thoại để gửi nhanh
-  $('selfie').addEventListener('change', function () {
-    var file = this.files[0];
+  function readPhoto() {
+    var input = this, file = input.files[0];
     if (!file) return;
     var url = URL.createObjectURL(file), img = new Image();
     $('msg').textContent = '';
@@ -176,12 +181,14 @@
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
       photo = c.toDataURL('image/jpeg', 0.85);
       mark('photo', true); $('preview').src = photo; $('preview').style.display = 'block';
-      $('pickText').textContent = 'Chụp lại · Retake';
       URL.revokeObjectURL(url);
     };
-    img.onerror = function () { $('msg').textContent = 'Không đọc được ảnh này, bạn chụp lại nhé · Please retake the photo'; };
+    img.onerror = function () { $('msg').textContent = 'Không đọc được ảnh này, bạn chụp hoặc chọn ảnh khác nhé · Please use another photo'; };
     img.src = url;
-  });
+    input.value = '';   // để chọn lại đúng ảnh cũ vẫn nhận
+  }
+  $('selfie').addEventListener('change', readPhoto);
+  $('upload').addEventListener('change', readPhoto);
 
   $('form').addEventListener('submit', function (e) {
     e.preventDefault();

@@ -24,7 +24,7 @@
   input[type=date] { -webkit-appearance:none; appearance:none; min-height:50px; text-align:left; }
   textarea { min-height:96px; resize:vertical; line-height:1.45; }
   input:focus,textarea:focus { box-shadow:0 0 0 3px var(--gold); }
-  .bad input[type=text],.bad input[type=tel],.bad input[type=date],.bad input[type=email] { box-shadow:0 0 0 3px #ff9d7a; }
+  .bad input[type=text],.bad input[type=tel],.bad input[type=date],.bad input[type=email],.bad textarea { box-shadow:0 0 0 3px #ff9d7a; }
   .err { display:none; color:#ffc2a8; font-size:14px; margin-top:6px; }
   .bad .err { display:block; }
   .opts { display:flex; flex-wrap:wrap; gap:8px; }
@@ -59,8 +59,8 @@
 <div class="card">
   <form id="form" novalidate>
     <h1>Say Kitchen&amp;Bar</h1>
-    <p class="sub">Cảm ơn bạn đến phỏng vấn! Điền giúp Say vài thông tin nhé.<br>
-      <span class="en">Thanks for coming in! Please fill in a few details.</span></p>
+    <p class="sub">Cảm ơn bạn đến phỏng vấn! Bạn điền giúp Say tất cả các mục nhé.<br>
+      <span class="en">Thanks for coming in! Please fill in every field.</span></p>
 
     <div class="f" data-f="name"><label for="name">Họ và tên <span class="en">· Full name</span> <span class="req">*</span></label>
       <input type="text" id="name" maxlength="100" autocomplete="name">
@@ -74,11 +74,13 @@
       <input type="tel" id="phone" maxlength="30" autocomplete="tel">
       <div class="err">Số điện thoại cần ít nhất 10 số · Please enter at least 10 digits</div></div>
 
-    <div class="f"><label for="email">Email <span class="en">(nếu có · optional)</span></label>
-      <input type="email" id="email" maxlength="120" autocomplete="email"></div>
+    <div class="f" data-f="email"><label for="email">Email <span class="req">*</span></label>
+      <input type="email" id="email" maxlength="120" autocomplete="email">
+      <div class="err">Bạn điền email giúp Say, ví dụ ten@gmail.com · Please enter a valid email</div></div>
 
-    <div class="f"><label for="city">Bạn ở khu vực nào? <span class="en">· City you live in</span></label>
-      <input type="text" id="city" maxlength="100" placeholder="Norcross, Duluth, Doraville…"></div>
+    <div class="f" data-f="city"><label for="city">Bạn ở khu vực nào? <span class="en">· City you live in</span> <span class="req">*</span></label>
+      <input type="text" id="city" maxlength="100" placeholder="Norcross, Duluth, Doraville…">
+      <div class="err">Bạn cho Say biết khu vực đang ở · Please enter your city</div></div>
 
     <fieldset class="f" data-f="position"><legend>Vị trí muốn làm <span class="en">· Position (chọn được nhiều · pick any)</span> <span class="req">*</span></legend>
       <div class="opts">
@@ -89,7 +91,7 @@
       </div>
       <div class="err">Bạn chọn ít nhất một vị trí · Please pick a position</div></fieldset>
 
-    <fieldset class="f"><legend>Ngày và ca bạn làm được <span class="en">· Days &amp; shifts (chọn được cả 2 ca · pick one or both)</span></legend>
+    <fieldset class="f" data-f="shift"><legend>Ngày và ca bạn làm được <span class="en">· Days &amp; shifts (chọn được cả 2 ca · pick one or both)</span> <span class="req">*</span></legend>
       <div class="week opts">
         <div class="day"><b>T2</b><small>Mon</small><label><input type="checkbox" name="shift" data-day="T2" value="1" aria-label="T2 (Mon) ca 1"><span>Ca 1</span></label><label><input type="checkbox" name="shift" data-day="T2" value="2" aria-label="T2 (Mon) ca 2"><span>Ca 2</span></label></div>
         <div class="day"><b>T3</b><small>Tue</small><label><input type="checkbox" name="shift" data-day="T3" value="1" aria-label="T3 (Tue) ca 1"><span>Ca 1</span></label><label><input type="checkbox" name="shift" data-day="T3" value="2" aria-label="T3 (Tue) ca 2"><span>Ca 2</span></label></div>
@@ -98,26 +100,31 @@
         <div class="day"><b>T6</b><small>Fri</small><label><input type="checkbox" name="shift" data-day="T6" value="1" aria-label="T6 (Fri) ca 1"><span>Ca 1</span></label><label><input type="checkbox" name="shift" data-day="T6" value="2" aria-label="T6 (Fri) ca 2"><span>Ca 2</span></label></div>
         <div class="day"><b>T7</b><small>Sat</small><label><input type="checkbox" name="shift" data-day="T7" value="1" aria-label="T7 (Sat) ca 1"><span>Ca 1</span></label><label><input type="checkbox" name="shift" data-day="T7" value="2" aria-label="T7 (Sat) ca 2"><span>Ca 2</span></label></div>
         <div class="day"><b>CN</b><small>Sun</small><label><input type="checkbox" name="shift" data-day="CN" value="1" aria-label="CN (Sun) ca 1"><span>Ca 1</span></label><label><input type="checkbox" name="shift" data-day="CN" value="2" aria-label="CN (Sun) ca 2"><span>Ca 2</span></label></div>
-      </div></fieldset>
+      </div>
+      <div class="err">Bạn chọn ít nhất một ca · Please pick at least one shift</div></fieldset>
 
-    <fieldset class="f"><legend>Bạn làm được ca đêm 11pm–2am không? <span class="en">· Can you work nights, 11pm–2am?</span></legend>
+    <fieldset class="f" data-f="night"><legend>Bạn làm được ca đêm 11pm–2am không? <span class="en">· Can you work nights, 11pm–2am?</span> <span class="req">*</span></legend>
       <div class="opts">
         <label><input type="radio" name="night" value="Có"><span>Có · Yes</span></label>
         <label><input type="radio" name="night" value="Không"><span>Không · No</span></label>
-      </div></fieldset>
+      </div>
+      <div class="err">Bạn chọn Có hoặc Không · Please pick Yes or No</div></fieldset>
 
-    <div class="f"><label for="start">Khi nào bắt đầu được? <span class="en">· When can you start?</span></label>
-      <input type="text" id="start" maxlength="100"></div>
+    <div class="f" data-f="start"><label for="start">Khi nào bắt đầu được? <span class="en">· When can you start?</span> <span class="req">*</span></label>
+      <input type="text" id="start" maxlength="100">
+      <div class="err">Bạn cho Say biết khi nào bắt đầu được · Please tell us when you can start</div></div>
 
-    <fieldset class="f"><legend>Ngôn ngữ dùng được khi làm việc <span class="en">· Languages for work</span></legend>
+    <fieldset class="f" data-f="lang"><legend>Ngôn ngữ dùng được khi làm việc <span class="en">· Languages for work</span> <span class="req">*</span></legend>
       <div class="opts">
         <label><input type="checkbox" name="lang" value="Tiếng Việt"><span>Tiếng Việt</span></label>
         <label><input type="checkbox" name="lang" value="Tiếng Anh"><span>English</span></label>
         <label><input type="checkbox" name="lang" value="Tiếng Tây Ban Nha"><span>Español</span></label>
-      </div></fieldset>
+      </div>
+      <div class="err">Bạn chọn ít nhất một ngôn ngữ · Please pick a language</div></fieldset>
 
-    <div class="f"><label for="exp">Kinh nghiệm <span class="en">(nếu có) · Experience (if any)</span></label>
-      <textarea id="exp" maxlength="1500" placeholder="Đã làm ở đâu, vị trí gì, bao lâu… / Where, what role, how long…"></textarea></div>
+    <div class="f" data-f="exp"><label for="exp">Kinh nghiệm <span class="en">· Experience</span> <span class="req">*</span></label>
+      <textarea id="exp" maxlength="1500" placeholder="Đã làm ở đâu, vị trí gì, bao lâu… Nếu chưa có thì ghi “Chưa có”. / Where, what role, how long… If none, write “None”."></textarea>
+      <div class="err">Nếu chưa có kinh nghiệm, bạn ghi “Chưa có” · If none, please write “None”</div></div>
 
     <div class="f" data-f="photo"><label for="selfie">Ảnh của bạn <span class="en">· Your photo</span> <span class="req">*</span></label>
       <div class="selfie"><img id="preview" alt="Ảnh selfie của bạn">
@@ -195,7 +202,14 @@
     var oks = [mark('name', $('name').value.trim().length > 1),
                mark('dob', adult($('dob').value)),
                mark('phone', $('phone').value.replace(/\D/g, '').length >= 10),
+               mark('email', /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($('email').value.trim())),
+               mark('city', !!$('city').value.trim()),
                mark('position', !!checked('position')),
+               mark('shift', !!shifts()),
+               mark('night', !!checked('night')),
+               mark('start', !!$('start').value.trim()),
+               mark('lang', !!checked('lang')),
+               mark('exp', !!$('exp').value.trim()),
                mark('photo', !!photo)];
     if (oks.indexOf(false) >= 0) {
       document.querySelector('.bad').scrollIntoView({ behavior: 'smooth', block: 'center' });

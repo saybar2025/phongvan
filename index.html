@@ -18,12 +18,13 @@
   .f > label, legend { display:block; font-size:15px; font-weight:600; margin:0 0 7px; padding:0; }
   .en { font-weight:400; color:#d8d4bf; }
   .req { color:var(--gold); }
-  input[type=text],input[type=tel],input[type=email],input[type=number],textarea {
+  input[type=text],input[type=tel],input[type=email],input[type=date],textarea {
     width:100%; border:none; border-radius:12px; padding:14px; font:inherit; font-size:17px; color:var(--deep);
     background:var(--cream); outline:none; }
+  input[type=date] { -webkit-appearance:none; appearance:none; min-height:50px; text-align:left; }
   textarea { min-height:96px; resize:vertical; line-height:1.45; }
   input:focus,textarea:focus { box-shadow:0 0 0 3px var(--gold); }
-  .bad input[type=text],.bad input[type=tel],.bad input[type=number],.bad input[type=email] { box-shadow:0 0 0 3px #ff9d7a; }
+  .bad input[type=text],.bad input[type=tel],.bad input[type=date],.bad input[type=email] { box-shadow:0 0 0 3px #ff9d7a; }
   .err { display:none; color:#ffc2a8; font-size:14px; margin-top:6px; }
   .bad .err { display:block; }
   .opts { display:flex; flex-wrap:wrap; gap:8px; }
@@ -64,9 +65,9 @@
       <input type="text" id="name" maxlength="100" autocomplete="name">
       <div class="err">Bạn điền họ tên giúp Say · Please enter your name</div></div>
 
-    <div class="f" data-f="age"><label for="age">Tuổi <span class="en">· Age</span> <span class="req">*</span></label>
-      <input type="number" id="age" inputmode="numeric" min="18" max="99">
-      <div class="err">Vị trí ở Say cần từ 18 tuổi trở lên · You must be 18 or older</div></div>
+    <div class="f" data-f="dob"><label for="dob">Ngày sinh <span class="en">· Date of birth</span> <span class="req">*</span></label>
+      <input type="date" id="dob" min="1920-01-01" autocomplete="bday">
+      <div class="err">Bạn điền ngày sinh giúp Say (cần từ 18 tuổi trở lên) · Please enter your date of birth (18 or older)</div></div>
 
     <div class="f" data-f="phone"><label for="phone">Số điện thoại <span class="en">· Phone</span> <span class="req">*</span></label>
       <input type="tel" id="phone" maxlength="30" autocomplete="tel">
@@ -151,6 +152,11 @@
     });
     return Object.keys(by).map(function (d) { return d + ': ca ' + by[d].join(', '); }).join('; ');
   }
+  // "YYYY-MM-DD" đủ 18 tuổi tính đến hôm nay
+  function adult(d) {
+    var n = new Date(), p = function (x) { return (x < 10 ? '0' : '') + x; };
+    return d >= '1920-01-01' && d <= (n.getFullYear() - 18) + '-' + p(n.getMonth() + 1) + '-' + p(n.getDate());
+  }
   function mark(f, ok) { document.querySelector('[data-f=' + f + ']').classList.toggle('bad', !ok); return ok; }
 
   $('form').addEventListener('input', function (e) {
@@ -179,9 +185,8 @@
 
   $('form').addEventListener('submit', function (e) {
     e.preventDefault();
-    var age = Number($('age').value);
     var oks = [mark('name', $('name').value.trim().length > 1),
-               mark('age', age >= 18 && age <= 99 && age % 1 === 0),
+               mark('dob', adult($('dob').value)),
                mark('phone', $('phone').value.replace(/\D/g, '').length >= 10),
                mark('position', !!checked('position')),
                mark('photo', !!photo)];
@@ -191,7 +196,7 @@
     }
     var btn = $('send');
     btn.disabled = true; btn.textContent = 'Đang gửi… · Sending…'; $('msg').textContent = '';
-    var data = { name: $('name').value, age: age, phone: $('phone').value, email: $('email').value,
+    var data = { name: $('name').value, dob: $('dob').value, phone: $('phone').value, email: $('email').value,
                  city: $('city').value, position: checked('position'), days: shifts(), night: checked('night'),
                  start: $('start').value, lang: checked('lang'), exp: $('exp').value, photo: photo, trap: $('trap').value };
     fetch(ENDPOINT, { method: 'POST', credentials: 'omit', body: JSON.stringify(data) })

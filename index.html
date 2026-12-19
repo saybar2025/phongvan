@@ -33,6 +33,7 @@
   .opts span { display:block; padding:11px 14px; border-radius:12px; border:1px solid #9aa07c; font-size:15px; }
   .opts input:checked + span { background:var(--gold); border-color:var(--gold); color:var(--deep); font-weight:600; }
   .opts input:focus-visible + span { box-shadow:0 0 0 3px #fff; }
+  #langText { margin-top:10px; }
   .week { display:grid; grid-template-columns:repeat(7,1fr); gap:5px; }
   .day { text-align:center; min-width:0; }
   .day b { display:block; font-size:15px; } .day small { display:block; color:#d8d4bf; font-size:12px; margin-bottom:5px; }
@@ -119,8 +120,10 @@
         <label><input type="checkbox" name="lang" value="Tiếng Việt"><span>Tiếng Việt</span></label>
         <label><input type="checkbox" name="lang" value="Tiếng Anh"><span>English</span></label>
         <label><input type="checkbox" name="lang" value="Tiếng Tây Ban Nha"><span>Español</span></label>
+        <label><input type="checkbox" name="lang" id="langOther" value="Khác"><span>Khác · Other</span></label>
       </div>
-      <div class="err">Bạn chọn ít nhất một ngôn ngữ · Please pick a language</div></fieldset>
+      <input type="text" id="langText" maxlength="50" hidden placeholder="Ghi ngôn ngữ khác… / Other language…" aria-label="Ngôn ngữ khác · Other language">
+      <div class="err">Bạn chọn ít nhất một ngôn ngữ, chọn Khác thì ghi rõ nhé · Please pick a language; if Other, type it in</div></fieldset>
 
     <div class="f" data-f="exp"><label for="exp">Kinh nghiệm <span class="en">· Experience</span> <span class="req">*</span></label>
       <textarea id="exp" maxlength="1500" placeholder="Đã làm ở đâu, vị trí gì, bao lâu… Nếu chưa có thì ghi “Chưa có”. / Where, what role, how long… If none, write “None”."></textarea>
@@ -171,6 +174,10 @@
   }
   function mark(f, ok) { document.querySelector('[data-f=' + f + ']').classList.toggle('bad', !ok); return ok; }
 
+  $('langOther').addEventListener('change', function () {
+    $('langText').hidden = !this.checked;
+    if (this.checked) $('langText').focus(); else $('langText').value = '';
+  });
   $('form').addEventListener('input', function (e) {
     var f = e.target.closest('.bad');
     if (f && e.target.type !== 'file') f.classList.remove('bad');
@@ -208,7 +215,7 @@
                mark('shift', !!shifts()),
                mark('night', !!checked('night')),
                mark('start', !!$('start').value.trim()),
-               mark('lang', !!checked('lang')),
+               mark('lang', !!checked('lang') && (!$('langOther').checked || !!$('langText').value.trim())),
                mark('exp', !!$('exp').value.trim()),
                mark('photo', !!photo)];
     if (oks.indexOf(false) >= 0) {
@@ -219,7 +226,7 @@
     btn.disabled = true; btn.textContent = 'Đang gửi… · Sending…'; $('msg').textContent = '';
     var data = { name: $('name').value, dob: $('dob').value, phone: $('phone').value, email: $('email').value,
                  city: $('city').value, position: checked('position'), days: shifts(), night: checked('night'),
-                 start: $('start').value, lang: checked('lang'), exp: $('exp').value, photo: photo, trap: $('trap').value };
+                 start: $('start').value, lang: checked('lang').replace('Khác', $('langText').value.trim()), exp: $('exp').value, photo: photo, trap: $('trap').value };
     fetch(ENDPOINT, { method: 'POST', credentials: 'omit', body: JSON.stringify(data) })
       .then(function (r) { return r.json(); })
       .then(function (r) { if (!r || !r.ok) throw 0;

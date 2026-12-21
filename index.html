@@ -60,8 +60,8 @@
 <div class="card">
   <form id="form" novalidate>
     <h1>Say Kitchen&amp;Bar</h1>
-    <p class="sub">Cảm ơn bạn đến phỏng vấn! Bạn điền giúp Say tất cả các mục nhé.<br>
-      <span class="en">Thanks for coming in! Please fill in every field.</span></p>
+    <p class="sub">Cảm ơn bạn đến phỏng vấn! Mục có dấu <span class="req">*</span> là bắt buộc nhé.<br>
+      <span class="en">Thanks for coming in! Fields marked * are required.</span></p>
 
     <div class="f" data-f="name"><label for="name">Họ và tên <span class="en">· Full name</span> <span class="req">*</span></label>
       <input type="text" id="name" maxlength="100" autocomplete="name">
@@ -75,11 +75,11 @@
       <input type="tel" id="phone" maxlength="30" autocomplete="tel">
       <div class="err">Số điện thoại cần ít nhất 10 số · Please enter at least 10 digits</div></div>
 
-    <div class="f" data-f="email"><label for="email">Email <span class="req">*</span></label>
+    <div class="f" data-f="email"><label for="email">Email <span class="en">(không bắt buộc · optional)</span></label>
       <input type="email" id="email" maxlength="120" autocomplete="email">
-      <div class="err">Bạn điền email giúp Say, ví dụ ten@gmail.com · Please enter a valid email</div></div>
+      <div class="err">Email chưa đúng, ví dụ ten@gmail.com · Please check your email</div></div>
 
-    <div class="f" data-f="city"><label for="city">Bạn ở khu vực nào? <span class="en">· City you live in</span> <span class="req">*</span></label>
+    <div class="f" data-f="city"><label for="city">Bạn ở khu vực nào? <span class="en">· City you live in</span> <span class="en">(không bắt buộc · optional)</span></label>
       <input type="text" id="city" maxlength="100" placeholder="Norcross, Duluth, Doraville…">
       <div class="err">Bạn cho Say biết khu vực đang ở · Please enter your city</div></div>
 
@@ -125,11 +125,11 @@
       <input type="text" id="langText" maxlength="50" hidden placeholder="Ghi ngôn ngữ khác… / Other language…" aria-label="Ngôn ngữ khác · Other language">
       <div class="err">Bạn chọn ít nhất một ngôn ngữ, chọn Khác thì ghi rõ nhé · Please pick a language; if Other, type it in</div></fieldset>
 
-    <div class="f" data-f="exp"><label for="exp">Kinh nghiệm <span class="en">· Experience</span> <span class="req">*</span></label>
-      <textarea id="exp" maxlength="1500" placeholder="Đã làm ở đâu, vị trí gì, bao lâu… Nếu chưa có thì ghi “Chưa có”. / Where, what role, how long… If none, write “None”."></textarea>
+    <div class="f" data-f="exp"><label for="exp">Kinh nghiệm <span class="en">· Experience</span> <span class="en">(không bắt buộc · optional)</span></label>
+      <textarea id="exp" maxlength="1500" placeholder="Đã làm ở đâu, vị trí gì, bao lâu… Chưa có thì để trống. / Where, what role, how long… Leave blank if none."></textarea>
       <div class="err">Nếu chưa có kinh nghiệm, bạn ghi “Chưa có” · If none, please write “None”</div></div>
 
-    <div class="f" data-f="photo"><label for="selfie">Ảnh của bạn <span class="en">· Your photo</span> <span class="req">*</span></label>
+    <div class="f" data-f="photo"><label for="selfie">Ảnh của bạn <span class="en">· Your photo</span> <span class="en">(không bắt buộc · optional)</span></label>
       <div class="selfie"><img id="preview" alt="Ảnh selfie của bạn">
         <div class="picks">
           <div class="pick"><span>📷 Chụp selfie · Take a selfie</span>
@@ -209,15 +209,12 @@
     var oks = [mark('name', $('name').value.trim().length > 1),
                mark('dob', adult($('dob').value)),
                mark('phone', $('phone').value.replace(/\D/g, '').length >= 10),
-               mark('email', /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($('email').value.trim())),
-               mark('city', !!$('city').value.trim()),
+               mark('email', !$('email').value.trim() || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($('email').value.trim())),
                mark('position', !!checked('position')),
                mark('shift', !!shifts()),
                mark('night', !!checked('night')),
                mark('start', !!$('start').value.trim()),
-               mark('lang', !!checked('lang') && (!$('langOther').checked || !!$('langText').value.trim())),
-               mark('exp', !!$('exp').value.trim()),
-               mark('photo', !!photo)];
+               mark('lang', !!checked('lang') && (!$('langOther').checked || !!$('langText').value.trim()))];
     if (oks.indexOf(false) >= 0) {
       document.querySelector('.bad').scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
